@@ -118,15 +118,23 @@ func (e *scalerHandler) GetMetricSpec(ctx context.Context, sor *externalscaler.S
 
 		var metricSpecs []*externalscaler.MetricSpec
 		if m := ir.Spec.ScalingMetric.Concurrency; m != nil {
+			tv := int64(m.TargetValue)
+			if tv <= 0 {
+				tv = 1
+			}
 			metricSpecs = append(metricSpecs, &externalscaler.MetricSpec{
-				MetricName:      ConcurrencyMetricName(irName),
-				TargetSizeFloat: float64(m.TargetValue),
+				MetricName: ConcurrencyMetricName(irName),
+				TargetSize: tv,
 			})
 		}
 		if m := ir.Spec.ScalingMetric.RequestRate; m != nil {
+			tv := int64(m.TargetValue)
+			if tv <= 0 {
+				tv = 1
+			}
 			metricSpecs = append(metricSpecs, &externalscaler.MetricSpec{
-				MetricName:      RateMetricName(irName),
-				TargetSizeFloat: float64(m.TargetValue),
+				MetricName: RateMetricName(irName),
+				TargetSize: tv,
 			})
 		}
 
